@@ -1,0 +1,21 @@
+# Setting up Quay.io robot account for image pulling
+
+1. Go to your repository on quay.io (e.g., hf-vllm-operator).
+2. Go to Settings -> Robot Accounts.
+3. Create a robot, e.g. yourusername+hf-operator.
+4. Give it read/pull permission on the repo.
+5. Copy its username and password (they look like yourusername+hf-operator / <long-token>).
+   You can also use your main Quay username/password or a generated robot token, but robot is best.
+
+# Create the pull secret in your namespace:
+
+oc -n hf-vllm-operator create secret docker-registry quay-cred \
+  --docker-server=quay.io \
+  --docker-username='<YOUR_QUAY_USERNAME>' \
+  --docker-password='<YOUR_ROBOT_PASSWORD>' \
+  --docker-email='you@example.com'
+
+# Build and push the operator image:
+
+podman build --platform linux/amd64 \
+  -t quay.io/<YOUR_QUAY_USERNAME>/hf-vllm-operator:latest .

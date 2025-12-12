@@ -1,0 +1,99 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: hf-vllm-operator
+  namespace: hf-vllm-operator
+imagePullSecrets:
+  - name: quay-cred
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: hf-vllm-operator
+rules:
+  - apiGroups: [""]
+    resources:
+      - pods
+      - pods/log
+      - services
+      - endpoints
+      - persistentvolumeclaims
+      - secrets
+      - namespaces
+      - events
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+
+  - apiGroups: ["ai.dean.dev"]
+    resources:
+      - huggingfacevllmmultinodes
+      - huggingfacevllmmultinodes/status
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+
+  - apiGroups: ["serving.kserve.io"]
+    resources:
+      - servingruntimes
+      - inferenceservices
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+
+  - apiGroups: ["apiextensions.k8s.io"]
+    resources:
+      - customresourcedefinitions
+    verbs: ["get", "list", "watch"]
+  
+  - apiGroups: ["route.openshift.io"]
+    resources: ["routes"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+
+  - apiGroups: ["console.openshift.io"]
+    resources: ["consoleplugins"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: hf-vllm-operator
+roleRef:
+  kind: ClusterRole
+  name: hf-vllm-operator
+  apiGroup: rbac.authorization.k8s.io
+subjects:
+  - kind: ServiceAccount
+    name: hf-vllm-operator
+    namespace: hf-vllm-operator
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hf-vllm-operator
+  namespace: hf-vllm-operator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hf-vllm-operator
+  template:
+    metadata:
+      labels:
+        app: hf-vllm-operator
+    spec:
+      serviceAccountName: hf-vllm-operator
+      containers:
+        - name: operator
+          image: quay.io/dpeterso/hf-vllm-operator:latest
+          imagePullPolicy: Always
+          env:
+            - name: HF_VLLM_PLUGIN_IMAGE
+              value: quay.io/dpeterso/hf-vllm-console-plugin:latest
+            - name: HF_VLLM_PLUGIN_NAMESPACE
+              value: hf-vllm-console-plugin
+            - name: HF_VLLM_PLUGIN_PULL_SECRET
+              value: quay-cred

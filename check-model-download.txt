@@ -1,0 +1,32 @@
+# Create a throwaway pod to inspect the PVC
+cat << 'EOF' | oc -n kserve-demo apply -f -
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pvc-inspect
+spec:
+  restartPolicy: Never
+  volumes:
+    - name: model-volume
+      persistentVolumeClaim:
+        claimName: hf-llama-3-8b-mn-pvc
+  containers:
+    - name: inspector
+      image: registry.access.redhat.com/ubi9/ubi-minimal
+      command: ["/bin/bash", "-c"]
+      args:
+        - |
+          echo "Listing /mnt/models:";
+          ls -R /mnt/models || true;
+          echo;
+          echo "Disk usage under /mnt/models:";
+          du -sh /mnt/models || true;
+          du -sh /mnt/models/* || true;
+          sleep 3600
+      volumeMounts:
+        - name: model-volume
+          mountPath: /mnt/models
+EOF
+
+oc -n kserve-demo wait --for=condition=Ready pod/pvc-inspect --timeout=120s
+oc -n kserve-demo exec -it pvc-inspect -- /bin/bash

@@ -1,0 +1,71 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: huggingfacevllmmultinodes.ai.dean.dev
+spec:
+  group: ai.dean.dev
+  scope: Namespaced
+  names:
+    kind: HuggingFaceVLLMMultiNode
+    plural: huggingfacevllmmultinodes
+    singular: huggingfacevllmmultinode
+    shortNames:
+      - hf-vllm
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required: ["modelId", "storageClassName", "pvcSize", "hfSecretRef"]
+              properties:
+                modelId:
+                  type: string
+                  description: "Hugging Face model id, e.g. meta-llama/Llama-3-8B-Instruct"
+                modelRevision:
+                  type: string
+                  description: "Optional HF revision/branch; defaults to 'main'"
+                storageClassName:
+                  type: string
+                pvcSize:
+                  type: string
+                  example: "80Gi"
+                hfSecretRef:
+                  type: string
+                  description: "Name of Secret with HF token (key: token)"
+                inferenceServiceName:
+                  type: string
+                tensorParallelSize:
+                  type: integer
+                  minimum: 1
+                pipelineParallelSize:
+                  type: integer
+                  minimum: 2
+                gpuResource:
+                  type: string
+                  default: "nvidia.com/gpu"
+                runtimeName:
+                  type: string
+                  default: "vllm-multinode-runtime"
+            status:
+              type: object
+              properties:
+                phase:
+                  type: string
+                  enum:
+                    - Pending
+                    - DownloadingModel
+                    - CreatingRuntime
+                    - DeployingInferenceService
+                    - Ready
+                    - Error
+                message:
+                  type: string
+                inferenceServiceReady:
+                  type: boolean
+                endpoint:
+                  type: string

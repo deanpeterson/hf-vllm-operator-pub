@@ -1,0 +1,13 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: hf-vllm-multinode-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: Community
+  publisher: Dean Peterson
+  sourceType: grpc
+  image: quay.io/dpeterso/hf-vllm-multinode-catalog:latest
+  updateStrategy:
+    registryPoll:
+      interval: 30m

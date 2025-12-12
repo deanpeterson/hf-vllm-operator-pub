@@ -1,0 +1,46 @@
+podman build --platform linux/amd64 -t quay.io/dpeterso/hf-vllm-operator:latest .
+podman push quay.io/dpeterso/hf-vllm-operator:latest
+
+oc -n hf-vllm-operator rollout restart deploy/hf-vllm-operator
+
+# Console plugin image (served by the operator when installed)
+cd console-plugin
+podman build --platform linux/amd64 -t quay.io/dpeterso/hf-vllm-console-plugin:latest .
+podman push quay.io/dpeterso/hf-vllm-console-plugin:latest
+
+
+new steps after adding plugin:
+
+  1. Rebuild/push the plugin image:
+
+  cd console-plugin
+  npm run build
+  podman build --platform linux/amd64 -t quay.io/dpeterso/hf-vllm-console-plugin:latest .
+  podman push quay.io/dpeterso/hf-vllm-console-plugin:latest
+
+  2. Rebuild/push the operator image and restart (pullPolicy is Always):
+
+  cd ..
+  podman build --platform linux/amd64 -t quay.io/dpeterso/hf-vllm-operator:latest .
+  podman push quay.io/dpeterso/hf-vllm-operator:latest
+  oc apply -f manifests/rbac/operator-rbac-deploy.yaml
+  oc -n hf-vllm-operator rollout restart deploy/hf-vllm-operator
+
+  3. Restart the plugin deployment to pull the fresh image:
+
+  oc -n hf-vllm-console-plugin rollout restart deploy/hf-vllm-console-plugin
+
+  4. Hard reload the console (cache disabled). With deps pinned to 4.19.x and the rebuilt image, the “HF vLLM → Deploy HF Model” nav entry should appear. If not, check
+     the browser console for errors mentioning hf-vllm-console-plugin after this rebuild.
+
+
+curl -k https://llama-3-8b-mn-kserve-demo.apps.salamander.aimlworkbench.com/v1/chat/completions \
+    -H "Content-Type: application/json" \
+    -d '{
+          "model": "llama-3-8b-mn",
+          "messages": [
+            {"role": "user", "content": "Hello! Give me one fun fact."}
+          ],
+          "max_tokens": 128,
+          "temperature": 0.7
+        }'

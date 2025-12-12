@@ -1,0 +1,48 @@
+[
+  {
+    "type": "console.navigation/section",
+    "properties": {
+      "id": "hf-vllm",
+      "perspective": "admin",
+      "name": "HF vLLM"
+    }
+  },
+  {
+    "type": "console.navigation/section",
+    "properties": {
+      "id": "hf-vllm-dev",
+      "perspective": "dev",
+      "name": "HF vLLM"
+    }
+  },
+  {
+    "type": "console.navigation/href",
+    "properties": {
+      "id": "hf-vllm-deploy",
+      "perspective": "admin",
+      "section": "hf-vllm",
+      "name": "Deploy HF Model",
+      "href": "/hf-vllm/deploy"
+    }
+  },
+  {
+    "type": "console.navigation/href",
+    "properties": {
+      "id": "hf-vllm-deploy-dev",
+      "perspective": "dev",
+      "section": "hf-vllm-dev",
+      "name": "Deploy HF Model",
+      "href": "/hf-vllm/deploy"
+    }
+  },
+  {
+    "type": "console.page/route",
+    "properties": {
+      "path": "/hf-vllm/deploy",
+      "component": {
+        "$codeRef": "HfDeployPage"
+      },
+      "exact": true
+    }
+  }
+]

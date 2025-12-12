@@ -1,0 +1,23 @@
+apiVersion: ai.dean.dev/v1alpha1
+kind: HuggingFaceVLLMMultiNode
+metadata:
+  name: llama-3-8b-mn
+  namespace: kserve-demo
+spec:
+  # Hugging Face model repo
+  modelId: meta-llama/Meta-Llama-3-8B-Instruct
+  modelRevision: main
+
+  # Secret with HF token (key: token)
+  hfSecretRef: hf-token
+
+  # Storage for the downloaded model
+  storageClassName: ocs-storagecluster-cephfs   # e.g. ocs-storagecluster-cephfs
+  pvcSize: 80Gi
+
+  # InferenceService name
+  inferenceServiceName: llama-3-8b-mn
+
+  # Multi-GPU / multi-node knobs
+  tensorParallelSize: 1
+  pipelineParallelSize: 2
